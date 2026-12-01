@@ -154,6 +154,14 @@ Coverage thresholds:
 
 The test suite covers cart state, cart persistence, formatting utilities, routing helpers, product search/filter/sort, dark mode behavior, checkout mock, product cards, filters, cart controls, and the cart drawer.
 
+## CI/CD
+
+GitHub Actions runs the quality gates before uploading `out/`. Pushes to the default branch deploy through the `github-pages` environment, with deployment permissions scoped to the deploy job.
+
+After deployment, the **Verify published GitHub Pages** job checks the public routes, generated reports, a real HTTP 404, and the published coverage badge against the badge from the same build. Its result appears separately from deployment.
+
+Dependency updates are manual. During maintenance, review the full `npm audit` report for application and build-time exposure, including development dependencies.
+
 ## Documentation
 
 Public documentation is intentionally split by audience:

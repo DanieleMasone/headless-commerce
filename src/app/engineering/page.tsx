@@ -45,7 +45,7 @@ const qualityPillars = [
   },
   {
     description:
-      "Next.js esporta asset statici in out/, con immagini non ottimizzate server-side, trailing slash e base path compatibile con project Pages.",
+      "Next.js esporta gli asset per GitHub Pages. Dopo il deploy, un job verifica le pagine e i report pubblici, lo stato 404 per un URL inesistente e il badge di coverage della build.",
     title: "GitHub Pages static export",
   },
   {

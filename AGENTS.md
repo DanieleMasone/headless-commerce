@@ -25,7 +25,7 @@
 
 ## Development Commands
 
-Use only scripts that exist in `package.json`:
+Use these npm and repository scripts:
 
 - `npm run dev`: start the Next.js development server.
 - `npm run build`: generate Next types, run the static Next.js build, normalize nested segment payload filenames, and refresh prepared Next type stubs.
@@ -43,6 +43,7 @@ Use only scripts that exist in `package.json`:
 - `npm run expose:reports`: copy generated docs and coverage into `out/docs/` and `out/coverage/`, then generate `out/coverage-badge.json` from Vitest line coverage.
 - `npm run ci`: run format check, lint, typecheck, coverage tests, docs, build, report exposure, E2E tests, and static export assertions.
 - `npm run deploy:check`: verify coverage, docs, static build, report exposure, and export integrity.
+- `node scripts/verify-published-pages.mjs`: check the HTTP responses at `PAGES_URL` using the badge JSON from the same build in `EXPECTED_COVERAGE_BADGE`. The Pages workflow supplies both values after deployment.
 
 ## Static Export Constraints
 
@@ -127,6 +128,7 @@ Use only scripts that exist in `package.json`:
   - dark mode toggle
   - public docs and coverage links
 - Do not lower coverage gates or remove meaningful tests to make CI pass.
+- Validate changes to the hosted smoke test with a successful response, an invalid page or badge, an unexpected status for the missing route, and a request timeout.
 
 ## Documentation Rules
 
@@ -139,6 +141,7 @@ Use only scripts that exist in `package.json`:
 - `npm run expose:reports` must ensure generated reports are included in `out/coverage/` and `out/docs/`.
 - Repository badges must represent live project state. Do not hardcode coverage, version, build, or runtime values when a reliable dynamic source exists.
 - The coverage badge endpoint must be generated from `coverage/coverage-summary.json` and included in the Pages artifact as `out/coverage-badge.json`.
+- Keep the publish verification documented in the README and Engineering page when its public checks change.
 - Do not manually edit generated `docs/`, `coverage/`, or `out/` content unless the task explicitly targets generated output.
 
 ## CI/CD Rules
@@ -150,18 +153,18 @@ Use only scripts that exist in `package.json`:
 - Coverage and docs must be copied into `out/` before the Pages artifact is uploaded.
 - Do not change the Pages workflow without verifying the static export output and report paths.
 - The deployment branch is the repository default branch, currently `master`; the workflow also watches `main` for portability.
-- Keep workflow permissions scoped to:
-  - `contents: read`
-  - `pages: write`
-  - `id-token: write`
-- Keep Pages concurrency configured to avoid overlapping deployments.
+- Build and publish verification use `contents: read` and check out without persisting credentials. Scope `pages: write` and `id-token: write` to the deploy job.
+- Serialize default-branch push runs through publish verification and let the active run finish when a new push arrives.
+- Run the public HTTP smoke test as a separate job after a successful Pages deployment. Pass the deployment URL and the coverage badge from the same build to the script.
 
 ## Dependency Policy
 
-- Dependency and GitHub Actions upgrades are intentionally manual. Do not add Dependabot, Renovate, scheduled update workflows, or automated dependency-management tooling.
+- Dependency and GitHub Actions upgrades are intentionally manual. Do not add Dependabot version or security update pull requests, Renovate, cron, scheduled workflows, or dependency update bots. Read-only dependency alerts are compatible with manual updates.
 - Keep TypeScript on the supported 6.0.x line until TypeDoc and typescript-eslint declare compatibility with TypeScript 7.
 - ESLint 10 is blocked by the stable React, import, and JSX accessibility plugins in `eslint-config-next`. Keep the last compatible 9.x release until their peer ranges support 10; do not force peers or disable rules to migrate.
-- Security follow-up (2026-10-31): `GHSA-g3hv-75wg-m249` affects the minimatch versions required by the lint and TypeDoc dependency trees. The patched 11.x line removes APIs used by these consumers. Recheck upstream compatibility during manual maintenance; do not force a cross-major override or suppress the audit finding.
+- Review full `npm audit` results during manual maintenance, including tooling used in CI or on developer machines. Treat high or critical findings that apply to those paths or to the published app as blockers for the affected change. Review findings that require features outside the static deployment, document deliberate upstream holds, and investigate registry errors as failed audits.
+- Review dependency lifecycle scripts with `npm install-scripts ls` before changing `allowScripts`. The registry tarball for `fsevents@2.3.3` includes the universal macOS binary, so the project denies its install script. Recheck the denial when upgrading the package. Keep `unrs-resolver` under review until its native binding can be verified without the fallback on a supported Windows installation.
+- Security follow-up (2026-12-01) for `GHSA-g3hv-75wg-m249`. The advisory covers minimatch `>=7.0.0 <11.0.1`, including the 10.x copy in the locked TypeDoc and typescript-eslint trees. TypeScript-ESTree 8.74.0 has moved to minimatch 11, while TypeDoc 0.28.20 still requires `^10.2.5`. Recheck both consumers during manual maintenance and avoid forcing a cross-major override.
 - Do not add dependencies without a clear technical reason.
 - Prefer native React, Next.js, TypeScript, browser, and existing project utilities.
 - Add a dependency only when it reduces real complexity, improves measurable quality, or provides a well-tested capability that would be risky to maintain locally.
@@ -205,4 +208,5 @@ For code changes, the task is done only when:
 - static export output is asserted with `node scripts/assert-static-export.mjs`
 - `npm run ci` passes when the change affects application code, tests, docs generation, build, or deployment
 - homepage, `/guide/`, `/engineering/`, product detail, checkout, `/coverage/`, and `/docs/` links remain valid under `NEXT_PUBLIC_BASE_PATH=/headless-commerce`
+- changes to the Pages workflow preserve a separate hosted verification result and report the first applicable hosted run once the changes are deployed
 - no server runtime, API route, Server Action, or GitHub Pages regression has been introduced

@@ -9,12 +9,10 @@ on:
 
 permissions:
   contents: read
-  id-token: write
-  pages: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' || github.ref_name != github.event.repository.default_branch }}
 
 env:
   NEXT_PUBLIC_BASE_PATH: /headless-commerce
@@ -23,9 +21,14 @@ jobs:
   build-and-test:
     name: Build and test static export
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      coverage-badge: ${{ steps.coverage.outputs.badge }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -42,9 +45,12 @@ jobs:
       - name: Run full CI
         run: npm run ci
 
-      - name: Configure Pages
+      - name: Record expected coverage badge
+        id: coverage
         if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
-        uses: actions/configure-pages@v6
+        run: |
+          badge=$(node -p 'JSON.stringify(require("./out/coverage-badge.json"))')
+          printf 'badge=%s\n' "$badge" >> "$GITHUB_OUTPUT"
 
       - name: Upload Pages artifact
         if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
@@ -57,10 +63,12 @@ jobs:
     if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
     needs: build-and-test
     permissions:
-      contents: read
       id-token: write
       pages: write
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      page-url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -68,3 +76,26 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  verify-pages:
+    name: Verify published GitHub Pages
+    needs: [build-and-test, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Check published routes and coverage badge
+        env:
+          PAGES_URL: ${{ needs.deploy.outputs.page-url }}
+          EXPECTED_COVERAGE_BADGE: ${{ needs.build-and-test.outputs.coverage-badge }}
+        run: node scripts/verify-published-pages.mjs

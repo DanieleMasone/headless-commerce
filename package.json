@@ -26,7 +26,7 @@
     "deploy:check": "npm run test:coverage && npm run docs && npm run build && npm run expose:reports && node scripts/assert-static-export.mjs"
   },
   "dependencies": {
-    "next": "16.4.3",
+    "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -40,12 +40,15 @@
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^5.0.5",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.6",
     "jsdom": "^30.1.3",
     "prettier": "^3.9.10",
     "tailwindcss": "^4",
     "typedoc": "^0.28.20",
     "typescript": "^6.0.3",
     "vitest": "^5.0.5"
+  },
+  "allowScripts": {
+    "fsevents": false
   }
 }
