@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: ProductPageProps): Promise
         <p className="mt-4 text-lg leading-8 text-stone-600 dark:text-stone-300" lang="en">
           {product.description}
         </p>
-        <div className="mt-6 flex items-center gap-4">
+        <div className="mt-6 flex flex-wrap items-center gap-4">
           <Price
             amountCents={product.priceCents}
             className="text-2xl font-semibold text-stone-950 dark:text-white"

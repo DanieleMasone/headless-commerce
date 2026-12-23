@@ -3,10 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/Badge";
+import { actionClasses } from "@/components/ui/Button";
+import { InfoCard } from "@/components/ui/InfoCard";
 import { withBasePath } from "@/lib/routing";
 
-const githubRepositoryUrl =
-  process.env.NEXT_PUBLIC_GITHUB_REPO_URL ?? "https://github.com/danielemasone/headless-commerce";
+import { githubRepositoryUrl, reportLinks } from "@/lib/project-links";
 
 const engineeringLinks = [
   {
@@ -14,11 +15,11 @@ const engineeringLinks = [
     label: "GitHub Actions workflow",
   },
   {
-    href: withBasePath("/coverage/"),
+    href: reportLinks.coverage,
     label: "Coverage report",
   },
   {
-    href: withBasePath("/docs/"),
+    href: reportLinks.docs,
     label: "TypeDoc docs",
   },
   {
@@ -50,12 +51,12 @@ const qualityPillars = [
   },
   {
     description:
-      "Il carrello usa semantica dialog, focus management, Escape close, overlay close, tab order prevedibile e annunci aria-live.",
+      "Il carrello usa un dialogo nativo con isolamento del contenuto sottostante. I test verificano il focus nel carrello, dopo il reset dei filtri e al termine del checkout.",
     title: "Accessibilità interattiva",
   },
   {
     description:
-      "Playwright copre i flussi shopper reali: catalogo, search, filtri, dark mode, dettaglio prodotto, carrello e checkout mock.",
+      "Playwright verifica i flussi del negozio, il reflow a 320 CSS px e stati rappresentativi con axe in entrambi i temi. Gli annunci effettivi richiedono una verifica con screen reader.",
     title: "E2E orientati al flusso",
   },
 ] as const;
@@ -94,26 +95,15 @@ export default function EngineeringPage(): ReactNode {
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
             <Badge>Static Export</Badge>
-            <Badge className="border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-700/70 dark:bg-sky-950 dark:text-sky-200">
-              No Server Runtime
-            </Badge>
-            <Badge className="border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-700/70 dark:bg-amber-950 dark:text-amber-200">
-              Coverage gated
-            </Badge>
+            <Badge tone="sky">No Server Runtime</Badge>
+            <Badge tone="amber">Coverage gated</Badge>
           </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link
-              className="inline-flex min-h-11 items-center justify-center rounded-md bg-stone-950 px-5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-emerald-400 dark:text-stone-950 dark:hover:bg-emerald-300"
-              href="/"
-            >
+            <Link className={actionClasses()} href="/">
               Demo homepage
             </Link>
             {engineeringLinks.map((link) => (
-              <a
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-stone-300 bg-white px-5 text-sm font-semibold text-stone-950 transition hover:border-emerald-700 hover:text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-emerald-400 dark:hover:text-emerald-300"
-                href={link.href}
-                key={link.href}
-              >
+              <a className={actionClasses("secondary")} href={link.href} key={link.href}>
                 {link.label}
               </a>
             ))}
@@ -137,17 +127,9 @@ export default function EngineeringPage(): ReactNode {
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {qualityPillars.map((pillar) => (
-              <article
-                className="rounded-lg border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-950"
-                key={pillar.title}
-              >
-                <h3 className="text-base font-semibold text-stone-950 dark:text-white">
-                  {pillar.title}
-                </h3>
-                <p className="mt-3 text-sm leading-6 text-stone-600 dark:text-stone-300">
-                  {pillar.description}
-                </p>
-              </article>
+              <InfoCard key={pillar.title} title={pillar.title}>
+                {pillar.description}
+              </InfoCard>
             ))}
           </div>
         </div>

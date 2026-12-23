@@ -11,15 +11,16 @@ export interface AddToCartButtonProps {
 }
 
 export function AddToCartButton({ product }: AddToCartButtonProps): ReactNode {
-  const { addItem, openCart } = useCart();
-
-  function handleAddToCart(): void {
-    addItem(product);
-    openCart();
-  }
+  const { addItem } = useCart();
 
   return (
-    <Button aria-label={`Aggiungi ${product.name} al carrello`} onClick={handleAddToCart}>
+    <Button
+      aria-label={`Aggiungi al carrello: ${product.name}`}
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        addItem(product);
+      }}
+    >
       Aggiungi al carrello
     </Button>
   );

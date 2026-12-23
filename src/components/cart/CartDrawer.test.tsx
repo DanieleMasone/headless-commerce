@@ -1,11 +1,20 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { products } from "@/data/products";
 import { CartProvider } from "@/lib/cart/cart-store";
 
 describe("CartDrawer", () => {
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute("open");
+    };
+  });
+
   it.each(["Riduci quantità", "Rimuovi"])(
     "retains focus inside the drawer after %s removes the last line",
     (action) => {
@@ -22,7 +31,7 @@ describe("CartDrawer", () => {
       control.focus();
       fireEvent.click(control);
 
-      expect(screen.getByRole("dialog", { name: "Carrello (0)" })).toBeInTheDocument();
+      expect(screen.getByRole("dialog", { name: "Carrello" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Chiudi carrello" })).toHaveFocus();
     },
   );
@@ -40,14 +49,15 @@ describe("CartDrawer", () => {
       </CartProvider>,
     );
 
-    const dialog = screen.getByRole("dialog", { name: "Carrello (1)" });
+    const dialog = screen.getByRole("dialog", { name: "Carrello" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(screen.getByText(products[0].name)).toBeInTheDocument();
     expect(screen.getByText(/1 articolo nel carrello/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: `Aumenta quantità ${products[0].name}` }));
 
-    expect(screen.getByRole("dialog", { name: "Carrello (2)" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("status")).toHaveTextContent(/2 articoli.*498,00/);
+    expect(within(dialog).getAllByRole("status")).toHaveLength(1);
   });
 
   it("focuses the close control and closes with the Escape key", () => {
@@ -61,7 +71,7 @@ describe("CartDrawer", () => {
     expect(screen.getByRole("button", { name: "Continua lo shopping" })).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Chiudi carrello" })).toHaveFocus();
 
-    fireEvent.keyDown(dialog, { key: "Escape" });
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -73,7 +83,9 @@ describe("CartDrawer", () => {
       </CartProvider>,
     );
 
-    fireEvent.click(screen.getByTestId("drawer-overlay"));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.pointerDown(dialog);
+    fireEvent.click(dialog);
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

@@ -10,9 +10,10 @@ import {
   type ReactNode,
 } from "react";
 
+import { darkThemeQuery, themeStorageKey } from "@/lib/theme/theme-preferences";
+
 export type ThemeMode = "dark" | "light";
 
-const storageKey = "headless-commerce-theme";
 const listeners = new Set<() => void>();
 let fallbackTheme: ThemeMode | null = null;
 
@@ -41,7 +42,7 @@ function canUseDom(): boolean {
 
 function getStoredTheme(): ThemeMode | null {
   try {
-    const value = window.localStorage.getItem(storageKey);
+    const value = window.localStorage.getItem(themeStorageKey);
 
     return value === "dark" || value === "light" ? value : null;
   } catch {
@@ -56,12 +57,11 @@ function getPreferredTheme(): ThemeMode {
     return storedTheme;
   }
 
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return window.matchMedia(darkThemeQuery).matches ? "dark" : "light";
 }
 
 function applyTheme(theme: ThemeMode): void {
   document.documentElement.classList.toggle("dark", theme === "dark");
-  document.documentElement.style.colorScheme = theme;
 }
 
 function emitThemeChange(): void {
@@ -83,9 +83,9 @@ function getServerThemeSnapshot(): ThemeMode {
 function subscribeToTheme(listener: () => void): () => void {
   listeners.add(listener);
 
-  const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const mediaQuery = window.matchMedia(darkThemeQuery);
   const handleSystemThemeChange = (event: MediaQueryListEvent): void => {
-    if (getStoredTheme()) {
+    if (getStoredTheme() || fallbackTheme) {
       return;
     }
 
@@ -94,7 +94,7 @@ function subscribeToTheme(listener: () => void): () => void {
     emitThemeChange();
   };
   const handleStorageChange = (event: StorageEvent): void => {
-    if (event.key !== storageKey) {
+    if (event.key !== themeStorageKey) {
       return;
     }
 
@@ -132,7 +132,7 @@ export function ThemeProvider({ children }: ThemeProviderProps): ReactNode {
     applyTheme(nextTheme);
 
     try {
-      window.localStorage.setItem(storageKey, nextTheme);
+      window.localStorage.setItem(themeStorageKey, nextTheme);
       fallbackTheme = null;
     } catch {
       // Ignore storage failures; the visual theme still updates for the current session.

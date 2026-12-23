@@ -15,7 +15,6 @@ export function ThemeToggle(): ReactNode {
   return (
     <Button
       aria-label={label}
-      aria-pressed={isDark}
       className="min-w-14 sm:min-w-24"
       onClick={toggleTheme}
       size="sm"

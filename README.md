@@ -154,6 +154,12 @@ Coverage thresholds:
 
 The test suite covers cart state, cart persistence, formatting utilities, routing helpers, product search/filter/sort, dark mode behavior, checkout mock, product cards, filters, cart controls, and the cart drawer.
 
+## Accessibility checks
+
+Playwright runs axe against the storefront and representative cart and checkout states in both themes. Browser tests also exercise keyboard focus, 320 CSS px reflow, forced colors and reduced motion. Run `npm run build` and `npm run expose:reports` before `npm run test:e2e` to verify the export locally.
+
+For manual review, navigate from the skip link through catalog reset, the modal cart and checkout retry using only the keyboard. Check focus at 200% zoom and narrow widths, then confirm announcements with a screen reader. Automated results cover the tested pages and states. The generated TypeDoc and coverage reports have their own markup and themes.
+
 ## CI/CD
 
 GitHub Actions runs the quality gates before uploading `out/`. Pushes to the default branch deploy through the `github-pages` environment, with deployment permissions scoped to the deploy job.
@@ -201,7 +207,8 @@ not store a hardcoded coverage percentage.
 - Cart state uses React Context plus `useReducer` for explicit and testable state transitions.
 - Checkout is a browser-only Stripe-style mock to avoid server endpoints and secret handling.
 - Public URLs use base-path-aware helpers so the app works under `/headless-commerce/`.
-- Dark mode is implemented locally instead of adding a theme library.
+- Native buttons and links share action styles. Badge tones, information cards and Pages report URLs are reused across routes.
+- Dark mode uses shared preference identifiers in the pre-hydration script and the client store.
 - UI/state dependencies are intentionally minimal.
 
 ## Trade-Offs

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/format";
@@ -21,11 +21,16 @@ export interface ProductFiltersProps {
   readonly onChange: (filters: ProductFilterState) => void;
   /** Restores the catalog to its default filter state. */
   readonly onReset: () => void;
+  /** Focus target when filters are reset from either reset control. */
+  readonly searchRef?: Ref<HTMLInputElement>;
   /** Number of products visible after filtering. */
   readonly resultCount: number;
   /** Number of products available before filtering. */
   readonly totalCount: number;
 }
+
+const fieldClass =
+  "mt-3 min-h-11 w-full rounded-md border border-stone-500 bg-white px-3 py-2 text-sm font-medium text-stone-950 dark:border-stone-400 dark:bg-stone-900 dark:text-white";
 
 const sortOptions = [
   { label: "In evidenza", value: "featured" },
@@ -44,8 +49,10 @@ export function ProductFilters({
   onChange,
   onReset,
   resultCount,
+  searchRef,
   totalCount,
 }: ProductFiltersProps): ReactNode {
+  const id = useId();
   const resultLabel = resultCount === 1 ? "1 prodotto trovato" : `${resultCount} prodotti trovati`;
   const hasActiveFilters =
     filters.category !== "all" ||
@@ -58,12 +65,12 @@ export function ProductFilters({
       aria-label="Filtri catalogo"
       className="grid gap-5 border-y border-stone-200 bg-white py-5 lg:grid-cols-[minmax(240px,1fr)_1fr_260px_220px] dark:border-stone-800 dark:bg-stone-950"
     >
-      <label className="block" htmlFor="product-search">
+      <label className="block" htmlFor={`${id}-search`}>
         <span className="text-sm font-semibold text-stone-950 dark:text-white">Cerca prodotti</span>
         <input
-          aria-label="Cerca prodotti"
-          className="mt-3 h-11 w-full rounded-md border border-stone-300 bg-white px-3 text-sm font-medium text-stone-950 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100 dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:placeholder:text-stone-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-900"
-          id="product-search"
+          ref={searchRef}
+          className={`${fieldClass} placeholder:text-stone-600 dark:placeholder:text-stone-400`}
+          id={`${id}-search`}
           onChange={(event) => onChange({ ...filters, query: event.currentTarget.value })}
           placeholder="Desk, audio, travel..."
           type="search"
@@ -96,14 +103,14 @@ export function ProductFilters({
         </div>
       </div>
 
-      <label className="block" htmlFor="product-max-price">
+      <label className="block" htmlFor={`${id}-max-price`}>
         <span className="text-sm font-semibold text-stone-950 dark:text-white">
-          Prezzo fino a {formatPrice(filters.maxPriceCents)}
+          Prezzo massimo <span aria-hidden="true">· {formatPrice(filters.maxPriceCents)}</span>
         </span>
         <input
-          aria-label="Prezzo massimo"
-          className="mt-3 h-11 w-full accent-emerald-700"
-          id="product-max-price"
+          aria-valuetext={formatPrice(filters.maxPriceCents)}
+          className="mt-3 h-11 w-full accent-emerald-700 dark:accent-emerald-400"
+          id={`${id}-max-price`}
           max={maxPriceCents}
           min={0}
           onChange={(event) =>
@@ -115,12 +122,11 @@ export function ProductFilters({
         />
       </label>
 
-      <label className="block" htmlFor="product-sort">
+      <label className="block" htmlFor={`${id}-sort`}>
         <span className="text-sm font-semibold text-stone-950 dark:text-white">Ordinamento</span>
         <select
-          aria-label="Ordinamento"
-          className="mt-3 h-11 w-full rounded-md border border-stone-300 bg-white px-3 text-sm font-medium text-stone-950 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100 dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-emerald-400 dark:focus:ring-emerald-900"
-          id="product-sort"
+          className={fieldClass}
+          id={`${id}-sort`}
           onChange={(event) =>
             onChange({ ...filters, sort: event.currentTarget.value as ProductSort })
           }
@@ -135,7 +141,7 @@ export function ProductFilters({
       </label>
 
       <div className="flex flex-col gap-2 lg:col-span-4 lg:flex-row lg:items-center lg:justify-between">
-        <p aria-live="polite" className="text-sm text-stone-600 dark:text-stone-300">
+        <p role="status" className="text-sm text-stone-600 dark:text-stone-300">
           {resultLabel} su {totalCount} nel catalogo statico.
         </p>
         <Button disabled={!hasActiveFilters} onClick={onReset} size="sm" variant="ghost">

@@ -5,6 +5,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { CartProvider } from "@/lib/cart/cart-store";
+import { darkThemeQuery, themeStorageKey } from "@/lib/theme/theme-preferences";
 import { ThemeProvider } from "@/lib/theme/theme-store";
 
 import "./globals.css";
@@ -12,20 +13,16 @@ import "./globals.css";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://danielemasone.github.io";
 const themeInitScript = `
 (() => {
+  let storedTheme;
   try {
-    const storedTheme = window.localStorage.getItem("headless-commerce-theme");
-    const theme =
-      storedTheme === "dark" || storedTheme === "light"
-        ? storedTheme
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    document.documentElement.style.colorScheme = theme;
+    storedTheme = window.localStorage.getItem(${JSON.stringify(themeStorageKey)});
   } catch {
-    document.documentElement.classList.remove("dark");
-    document.documentElement.style.colorScheme = "light";
+    // The system preference remains available when storage is blocked.
   }
+
+  const isDark = storedTheme === "dark" ||
+    (storedTheme !== "light" && window.matchMedia(${JSON.stringify(darkThemeQuery)}).matches);
+  document.documentElement.classList.toggle("dark", isDark);
 })();
 `;
 
@@ -51,7 +48,7 @@ export default function RootLayout({
         <ThemeProvider>
           <CartProvider>
             <a
-              className="skip-link rounded-md bg-stone-950 px-4 py-2 text-sm font-semibold text-white dark:bg-emerald-400 dark:text-stone-950"
+              className="skip-link inline-flex min-h-11 items-center rounded-md bg-stone-950 px-4 py-2 text-sm font-semibold text-white dark:bg-emerald-400 dark:text-stone-950"
               href="#main-content"
             >
               Salta al contenuto

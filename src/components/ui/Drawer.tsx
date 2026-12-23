@@ -3,140 +3,140 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/Button";
-import { cx } from "@/lib/format";
 
 export interface DrawerProps {
   readonly children: ReactNode;
-  readonly className?: string;
+  readonly closeLabel: string;
   readonly footer?: ReactNode;
+  readonly id: string;
   readonly isOpen: boolean;
   readonly onClose: () => void;
   readonly title: string;
-}
-
-function getFocusableElements(container: HTMLElement): HTMLElement[] {
-  return Array.from(
-    container.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    ),
-  );
+  readonly count?: number;
 }
 
 /**
- * Accessible side drawer with Escape handling and focus containment.
+ * Side drawer backed by a native modal dialog, which makes the page behind it inert.
  */
 export function Drawer({
   children,
-  className,
+  closeLabel,
   footer,
+  id,
   isOpen,
   onClose,
   title,
+  count,
 }: DrawerProps): ReactNode {
   const titleId = useId();
-  const panelRef = useRef<HTMLElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const previouslyFocusedElement = useRef<Element | null>(null);
+  const pointerStartedOnBackdrop = useRef(false);
 
   useEffect(() => {
-    if (!isOpen) {
+    const dialog = dialogRef.current;
+    if (!isOpen || !dialog) {
       return;
     }
 
-    previouslyFocusedElement.current = document.activeElement;
-    document.body.style.overflow = "hidden";
+    const invoker = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
     closeButtonRef.current?.focus();
+    document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = "";
-
-      if (previouslyFocusedElement.current instanceof HTMLElement) {
-        previouslyFocusedElement.current.focus();
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (invoker instanceof HTMLElement && invoker.isConnected && !invoker.matches(":disabled")) {
+        invoker.focus();
+      }
+      if (document.activeElement === document.body) {
+        document.querySelector<HTMLElement>("main")?.focus();
       }
     };
   }, [isOpen]);
 
   useEffect(() => {
-    // Removing a focused cart line must not leave keyboard focus behind the modal.
-    if (isOpen && !panelRef.current?.contains(document.activeElement)) {
+    const focused = document.activeElement;
+    if (isOpen && (!dialogRef.current?.contains(focused) || focused?.matches(":disabled"))) {
       closeButtonRef.current?.focus();
     }
   }, [children, footer, isOpen]);
 
-  if (!isOpen) {
-    return null;
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLElement>): void {
-    if (event.key === "Escape") {
-      onClose();
+  function wrapTabAtEdges(event: KeyboardEvent<HTMLDialogElement>): void {
+    if (event.key !== "Tab") {
       return;
     }
 
-    if (event.key !== "Tab" || !panelRef.current) {
-      return;
-    }
-
-    const focusableElements = getFocusableElements(panelRef.current);
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements.at(-1);
-
-    if (!firstElement || !lastElement) {
-      return;
-    }
-
-    if (event.shiftKey && document.activeElement === firstElement) {
+    const stops = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>(
+        "a[href], button, input, select, textarea, [tabindex]",
+      ),
+    ).filter(
+      (element) =>
+        element.tabIndex >= 0 &&
+        !element.matches(":disabled") &&
+        element.getClientRects().length > 0,
+    );
+    const first = stops[0];
+    const last = stops.at(-1);
+    if (
+      first &&
+      last &&
+      (event.shiftKey ? document.activeElement === first : document.activeElement === last)
+    ) {
       event.preventDefault();
-      lastElement.focus();
-    }
-
-    if (!event.shiftKey && document.activeElement === lastElement) {
-      event.preventDefault();
-      firstElement.focus();
+      (event.shiftKey ? last : first).focus();
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50" role="presentation">
-      <button
-        aria-hidden="true"
-        className="absolute inset-0 cursor-default bg-stone-950/55"
-        data-testid="drawer-overlay"
-        onClick={onClose}
-        tabIndex={-1}
-        type="button"
-      />
-      <aside
-        ref={panelRef}
-        aria-labelledby={titleId}
-        aria-modal="true"
-        className={cx(
-          "absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-2xl outline-none dark:bg-stone-950",
-          className,
-        )}
-        id="cart-drawer"
-        onKeyDown={handleKeyDown}
-        role="dialog"
-      >
-        <header className="flex items-center justify-between border-b border-stone-200 px-5 py-4 dark:border-stone-800">
-          <h2 className="text-lg font-semibold text-stone-950 dark:text-white" id={titleId}>
-            {title}
-          </h2>
-          <Button
-            ref={closeButtonRef}
-            aria-label="Chiudi carrello"
-            onClick={onClose}
-            size="sm"
-            variant="ghost"
-          >
-            Chiudi
-          </Button>
-        </header>
-        <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
-        {footer ? (
-          <footer className="border-t border-stone-200 p-5 dark:border-stone-800">{footer}</footer>
-        ) : null}
-      </aside>
-    </div>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-modal={isOpen ? true : undefined}
+      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-md bg-white text-stone-950 shadow-2xl backdrop:bg-stone-950/55 dark:bg-stone-950 dark:text-white forced-colors:border"
+      id={id}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (pointerStartedOnBackdrop.current && event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+      onKeyDown={wrapTabAtEdges}
+      onPointerDown={(event) => {
+        pointerStartedOnBackdrop.current = event.target === event.currentTarget;
+      }}
+    >
+      {isOpen ? (
+        <div className="flex h-full flex-col overflow-y-auto overscroll-contain">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-4 dark:border-stone-800">
+            <h2 className="text-lg font-semibold" id={titleId}>
+              {title}
+              {count === undefined ? null : <span aria-hidden="true"> ({count})</span>}
+            </h2>
+            <Button
+              ref={closeButtonRef}
+              aria-label={closeLabel}
+              onClick={onClose}
+              size="sm"
+              variant="ghost"
+            >
+              Chiudi
+            </Button>
+          </div>
+          <div className="flex-1 px-4 py-5">{children}</div>
+          {footer ? (
+            <footer className="border-t border-stone-200 p-4 dark:border-stone-800">
+              {footer}
+            </footer>
+          ) : null}
+        </div>
+      ) : null}
+    </dialog>
   );
 }

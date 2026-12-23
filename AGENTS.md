@@ -83,7 +83,7 @@ Use these npm and repository scripts:
 - Keep visible focus states obvious and consistent.
 - Maintain keyboard navigation for header actions, filters, product links, cart drawer, and checkout.
 - Cart drawer requirements:
-  - accessible dialog semantics
+  - native modal dialog with an inert background
   - `aria-modal`
   - focus management
   - Escape-to-close
@@ -94,7 +94,7 @@ Use these npm and repository scripts:
   - persist explicit user choice in `localStorage`
   - respect `prefers-color-scheme` when no explicit choice exists
   - avoid hydration mismatches
-  - expose a correct accessible state with `aria-pressed` or equivalent semantics
+  - expose the theme switch as an action button with an accessible name that updates with the theme
   - label must describe the next action, not the current state. If the current theme is dark, the label is "Attiva tema chiaro"; if the current theme is light, the label is "Attiva tema scuro".
 - Keep product cards, filters, checkout, report links, and footer usable at narrow widths without horizontal overflow.
 - Keep mobile hit targets at least 44px where controls are interactive.
@@ -127,11 +127,13 @@ Use these npm and repository scripts:
   - mock checkout
   - dark mode toggle
   - public docs and coverage links
+- Keep the axe checks in the existing Playwright suite. Verify keyboard interaction, focus, reflow and announcements separately from axe.
 - Do not lower coverage gates or remove meaningful tests to make CI pass.
 - Validate changes to the hosted smoke test with a successful response, an invalid page or badge, an unexpected status for the missing route, and a request timeout.
 
 ## Documentation Rules
 
+- Use the shared action styles for native buttons and CTA links, and the typed Badge tones for recurring color variants.
 - Use TSDoc/JSDoc for meaningful public modules and domain APIs only.
 - Keep documentation focused on real APIs such as product model, cart types, cart reducer, cart provider/hooks, checkout mock, price formatter, routing/basePath helper, and public component props where useful.
 - Do not document trivial components just to inflate generated docs.
@@ -164,7 +166,7 @@ Use these npm and repository scripts:
 - ESLint 10 is blocked by the stable React, import, and JSX accessibility plugins in `eslint-config-next`. Keep the last compatible 9.x release until their peer ranges support 10; do not force peers or disable rules to migrate.
 - Review full `npm audit` results during manual maintenance, including tooling used in CI or on developer machines. Treat high or critical findings that apply to those paths or to the published app as blockers for the affected change. Review findings that require features outside the static deployment, document deliberate upstream holds, and investigate registry errors as failed audits.
 - Review dependency lifecycle scripts with `npm install-scripts ls` before changing `allowScripts`. The registry tarball for `fsevents@2.3.3` includes the universal macOS binary, so the project denies its install script. Recheck the denial when upgrading the package. Keep `unrs-resolver` under review until its native binding can be verified without the fallback on a supported Windows installation.
-- Security follow-up (2026-12-01) for `GHSA-g3hv-75wg-m249`. The advisory covers minimatch `>=7.0.0 <11.0.1`, including the 10.x copy in the locked TypeDoc and typescript-eslint trees. TypeScript-ESTree 8.74.0 has moved to minimatch 11, while TypeDoc 0.28.20 still requires `^10.2.5`. Recheck both consumers during manual maintenance and avoid forcing a cross-major override.
+- Intentional security hold for `GHSA-g3hv-75wg-m249` and `GHSA-c859-jr93-m5j4`. TypeDoc 0.28.20 requires minimatch `^10.2.5`, and both fixes are available together from 11.0.8. TypeDoc uses repository-controlled glob patterns to generate static reference pages. The TypeScript-ESTree tree resolves a patched 11.x copy through its own declared range. Recheck TypeDoc during manual maintenance and avoid forcing a cross-major override.
 - Do not add dependencies without a clear technical reason.
 - Prefer native React, Next.js, TypeScript, browser, and existing project utilities.
 - Add a dependency only when it reduces real complexity, improves measurable quality, or provides a well-tested capability that would be risky to maintain locally.
