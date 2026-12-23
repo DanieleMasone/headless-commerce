@@ -22,6 +22,7 @@ html {
 
 body {
   min-height: 100vh;
+  overflow-wrap: anywhere;
   background: var(--background);
   color: var(--foreground);
   font-family:
@@ -45,8 +46,8 @@ img {
   max-width: 100%;
 }
 
-:where(a, button, input, select, textarea):focus-visible {
-  outline: 2px solid #047857;
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -56,8 +57,55 @@ img {
   top: 1rem;
   z-index: 100;
   transform: translateY(-150%);
+  max-width: calc(100% - 2rem);
 }
 
 .skip-link:focus {
   transform: translateY(0);
+}
+
+:root {
+  color-scheme: light;
+  --focus-ring: #047857;
+}
+
+.dark {
+  color-scheme: dark;
+  --focus-ring: #6ee7b7;
+}
+
+@media (min-width: 64rem) and (min-height: 32rem) {
+  html {
+    scroll-padding-block-start: 5rem;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :root,
+  .dark {
+    --focus-ring: Highlight;
+  }
+
+  button[aria-pressed="true"]:not(:focus-visible) {
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
 }

@@ -18,9 +18,8 @@ describe("ThemeToggle", () => {
 
     renderThemeToggle();
 
-    expect(await screen.findByRole("button", { name: "Attiva tema chiaro" })).toHaveAttribute(
+    expect(await screen.findByRole("button", { name: "Attiva tema chiaro" })).not.toHaveAttribute(
       "aria-pressed",
-      "true",
     );
     await waitFor(() => expect(document.documentElement).toHaveClass("dark"));
   });
@@ -35,7 +34,7 @@ describe("ThemeToggle", () => {
     expect(document.documentElement).toHaveClass("dark");
     expect(window.localStorage.getItem("headless-commerce-theme")).toBe("dark");
     expect(toggle).toHaveAccessibleName("Attiva tema chiaro");
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(toggle).not.toHaveAttribute("aria-pressed");
   });
 
   it("uses prefers-color-scheme when no stored preference exists", async () => {

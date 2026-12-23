@@ -3,10 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/Badge";
+import { actionClasses } from "@/components/ui/Button";
+import { InfoCard } from "@/components/ui/InfoCard";
 import { withBasePath } from "@/lib/routing";
 
-const githubRepositoryUrl =
-  process.env.NEXT_PUBLIC_GITHUB_REPO_URL ?? "https://github.com/danielemasone/headless-commerce";
+import { githubRepositoryUrl, reportLinks } from "@/lib/project-links";
 
 const guideLinks = [
   {
@@ -20,12 +21,12 @@ const guideLinks = [
     type: "internal",
   },
   {
-    href: withBasePath("/coverage/"),
+    href: reportLinks.coverage,
     label: "Coverage report",
     type: "external",
   },
   {
-    href: withBasePath("/docs/"),
+    href: reportLinks.docs,
     label: "TypeDoc docs",
     type: "external",
   },
@@ -46,11 +47,11 @@ const guideSections = [
     title: "Product detail",
   },
   {
-    body: "Il carrello è un drawer laterale persistito in localStorage. Supporta apertura da CTA e header, Escape close, overlay close, focus management, quantità, rimozione e subtotale.",
+    body: "Il carrello è un drawer laterale persistito in localStorage. Aprilo da una scheda o dall’intestazione. Usa Tab per muoverti nel carrello ed Escape per chiuderlo e tornare al controllo che lo ha aperto.",
     title: "Cart drawer",
   },
   {
-    body: "La pagina checkout simula una sessione Stripe nel browser. Non usa chiavi reali, API route o chiamate server: mostra solo il comportamento frontend atteso.",
+    body: "Il checkout simula una sessione Stripe nel browser. Dopo un tentativo, il risultato riceve il focus se stai ancora usando i controlli di pagamento. In caso di errore puoi riprovare con gli stessi articoli.",
     title: "Checkout mock",
   },
   {
@@ -98,29 +99,17 @@ export default function GuidePage(): ReactNode {
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
             <Badge>Client-side UX</Badge>
-            <Badge className="border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-700/70 dark:bg-sky-950 dark:text-sky-200">
-              Mock checkout
-            </Badge>
-            <Badge className="border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-700/70 dark:bg-amber-950 dark:text-amber-200">
-              Local product data
-            </Badge>
+            <Badge tone="sky">Mock checkout</Badge>
+            <Badge tone="amber">Local product data</Badge>
           </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {guideLinks.map((link) =>
               link.type === "internal" ? (
-                <Link
-                  className="inline-flex min-h-11 items-center justify-center rounded-md bg-stone-950 px-5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-emerald-400 dark:text-stone-950 dark:hover:bg-emerald-300"
-                  href={link.href}
-                  key={link.href}
-                >
+                <Link className={actionClasses()} href={link.href} key={link.href}>
                   {link.label}
                 </Link>
               ) : (
-                <a
-                  className="inline-flex min-h-11 items-center justify-center rounded-md border border-stone-300 bg-white px-5 text-sm font-semibold text-stone-950 transition hover:border-emerald-700 hover:text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-emerald-400 dark:hover:text-emerald-300"
-                  href={link.href}
-                  key={link.href}
-                >
+                <a className={actionClasses("secondary")} href={link.href} key={link.href}>
                   {link.label}
                 </a>
               ),
@@ -142,17 +131,9 @@ export default function GuidePage(): ReactNode {
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {guideSections.map((section) => (
-              <article
-                className="rounded-lg border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-950"
-                key={section.title}
-              >
-                <h3 className="text-base font-semibold text-stone-950 dark:text-white">
-                  {section.title}
-                </h3>
-                <p className="mt-3 text-sm leading-6 text-stone-600 dark:text-stone-300">
-                  {section.body}
-                </p>
-              </article>
+              <InfoCard key={section.title} title={section.title}>
+                {section.body}
+              </InfoCard>
             ))}
           </div>
         </div>

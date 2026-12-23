@@ -14,9 +14,13 @@ export function CartButton(): ReactNode {
     <Button
       aria-controls="cart-drawer"
       aria-expanded={isOpen}
+      aria-haspopup="dialog"
       aria-label={`Apri carrello, ${itemCount} articoli, totale ${subtotalLabel}`}
       className="min-w-12 sm:min-w-28"
-      onClick={openCart}
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        openCart();
+      }}
       variant="secondary"
     >
       <span className="hidden sm:inline">Carrello</span>
@@ -26,7 +30,6 @@ export function CartButton(): ReactNode {
       >
         {itemCount}
       </span>
-      <span className="sr-only">Totale carrello {subtotalLabel}</span>
     </Button>
   );
 }

@@ -98,8 +98,15 @@ export function getCartItemCount(items: readonly CartLineItem[]): number {
 }
 
 /**
+ * Calculates the extended price of one cart line in integer cents.
+ */
+export function getCartLineTotal(item: CartLineItem): number {
+  return item.product.priceCents * item.quantity;
+}
+
+/**
  * Calculates the shopper-facing subtotal in integer cents.
  */
 export function getCartSubtotal(items: readonly CartLineItem[]): number {
-  return items.reduce((total, item) => total + item.product.priceCents * item.quantity, 0);
+  return items.reduce((total, item) => total + getCartLineTotal(item), 0);
 }

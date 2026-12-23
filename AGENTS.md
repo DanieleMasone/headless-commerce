@@ -83,7 +83,7 @@ Use these npm and repository scripts:
 - Keep visible focus states obvious and consistent.
 - Maintain keyboard navigation for header actions, filters, product links, cart drawer, and checkout.
 - Cart drawer requirements:
-  - accessible dialog semantics
+  - native modal dialog with an inert background
   - `aria-modal`
   - focus management
   - Escape-to-close
@@ -94,7 +94,7 @@ Use these npm and repository scripts:
   - persist explicit user choice in `localStorage`
   - respect `prefers-color-scheme` when no explicit choice exists
   - avoid hydration mismatches
-  - expose a correct accessible state with `aria-pressed` or equivalent semantics
+  - expose the theme switch as an action button with an accessible name that updates with the theme
   - label must describe the next action, not the current state. If the current theme is dark, the label is "Attiva tema chiaro"; if the current theme is light, the label is "Attiva tema scuro".
 - Keep product cards, filters, checkout, report links, and footer usable at narrow widths without horizontal overflow.
 - Keep mobile hit targets at least 44px where controls are interactive.
@@ -127,11 +127,13 @@ Use these npm and repository scripts:
   - mock checkout
   - dark mode toggle
   - public docs and coverage links
+- Keep the axe checks in the existing Playwright suite. Verify keyboard interaction, focus, reflow and announcements separately from axe.
 - Do not lower coverage gates or remove meaningful tests to make CI pass.
 - Validate changes to the hosted smoke test with a successful response, an invalid page or badge, an unexpected status for the missing route, and a request timeout.
 
 ## Documentation Rules
 
+- Use the shared action styles for native buttons and CTA links, and the typed Badge tones for recurring color variants.
 - Use TSDoc/JSDoc for meaningful public modules and domain APIs only.
 - Keep documentation focused on real APIs such as product model, cart types, cart reducer, cart provider/hooks, checkout mock, price formatter, routing/basePath helper, and public component props where useful.
 - Do not document trivial components just to inflate generated docs.

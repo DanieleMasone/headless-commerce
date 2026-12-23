@@ -6,7 +6,7 @@ export function ProductGridSkeleton(): ReactNode {
       {Array.from({ length: 8 }).map((_, index) => (
         <div
           aria-hidden="true"
-          className="h-80 animate-pulse rounded-lg border border-stone-200 bg-stone-100"
+          className="h-80 motion-safe:animate-pulse rounded-lg border border-stone-200 bg-stone-100"
           key={index}
         />
       ))}

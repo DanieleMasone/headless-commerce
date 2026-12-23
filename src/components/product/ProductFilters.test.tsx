@@ -56,7 +56,9 @@ describe("ProductFilters", () => {
   it("emits price changes", () => {
     const { onChange } = renderProductFilters();
 
-    fireEvent.change(screen.getByLabelText("Prezzo massimo"), { target: { value: "20000" } });
+    const slider = screen.getByRole("slider", { name: "Prezzo massimo" });
+    expect(slider).toHaveAttribute("aria-valuetext", "329,00\u00a0€");
+    fireEvent.change(slider, { target: { value: "20000" } });
 
     expect(onChange).toHaveBeenCalledWith({ ...filters, maxPriceCents: 20000 });
   });

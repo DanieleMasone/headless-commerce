@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 
 import { ProductFilters } from "@/components/product/ProductFilters";
 import { ProductGrid } from "@/components/product/ProductGrid";
@@ -30,6 +30,13 @@ export function ProductCatalog({ categories, products }: ProductCatalogProps): R
   const [filters, setFilters] = useState<ProductFilterState>(initialFilters);
   const filteredProducts = useMemo(() => filterProducts(products, filters), [filters, products]);
 
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  function resetFilters(): void {
+    setFilters(initialFilters);
+    searchRef.current?.focus();
+  }
+
   return (
     <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8" id="catalogo">
       <div className="flex flex-col gap-3 py-8 md:flex-row md:items-end md:justify-between">
@@ -51,11 +58,12 @@ export function ProductCatalog({ categories, products }: ProductCatalogProps): R
         filters={filters}
         maxPriceCents={maxPriceCents}
         onChange={setFilters}
-        onReset={() => setFilters(initialFilters)}
+        onReset={resetFilters}
+        searchRef={searchRef}
         resultCount={filteredProducts.length}
         totalCount={products.length}
       />
-      <ProductGrid onResetFilters={() => setFilters(initialFilters)} products={filteredProducts} />
+      <ProductGrid onResetFilters={resetFilters} products={filteredProducts} />
     </section>
   );
 }

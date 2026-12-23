@@ -125,14 +125,14 @@ test("shopper searches, filters, edits cart quantity, and completes mock checkou
   await page.getByRole("button", { name: "Audio" }).click();
   await expect(page.getByRole("heading", { name: "Pulse ANC Focus Headset" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Apri Pulse ANC Focus Headset" }).click();
+  await page.getByRole("link", { name: "Pulse ANC Focus Headset" }).click();
   await expect(page.getByRole("heading", { name: "Pulse ANC Focus Headset" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Aggiungi Pulse ANC Focus Headset al carrello" }).click();
-  await expect(page.getByRole("dialog", { name: "Carrello (1)" })).toBeVisible();
+  await page.getByRole("button", { name: "Aggiungi al carrello: Pulse ANC Focus Headset" }).click();
+  await expect(page.getByRole("dialog", { name: "Carrello" })).toBeVisible();
 
   await page.getByRole("button", { name: /Aumenta quantit. Pulse ANC Focus Headset/ }).click();
-  await expect(page.getByRole("dialog", { name: "Carrello (2)" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Carrello" })).toBeVisible();
 
   await Promise.all([
     page.waitForURL(`**${basePath}/checkout/`),
@@ -140,14 +140,25 @@ test("shopper searches, filters, edits cart quantity, and completes mock checkou
   ]);
   await expect(page.getByRole("heading", { name: "Sessione Stripe simulata" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Simula errore" }).click();
-  await expect(page.getByRole("heading", { name: "Checkout demo fallito" })).toBeVisible();
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 500));
+  const simulateError = page.getByRole("button", { name: "Simula errore" });
+  await simulateError.press("Enter");
+  await expect(simulateError).toBeFocused();
+  await expect(simulateError).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("status")).toContainText("Creazione sessione in corso.");
+  await page.clock.runFor(400);
+  await expect(page.getByRole("heading", { name: "Checkout demo fallito" })).toBeFocused();
   await expect(page.getByRole("complementary")).toContainText("Quantità 2");
   await expect(page.getByRole("complementary")).toContainText(/378,00\s\u20ac/);
 
-  await page.getByRole("button", { name: /Paga in modalit. demo/ }).click();
-  await expect(page.getByRole("heading", { name: "Checkout demo completato" })).toBeVisible();
-  await expect(page.getByRole("status")).toContainText(/378,00\s\u20ac/);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: /Paga in modalit. demo/ })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.clock.runFor(400);
+  await expect(page.getByRole("heading", { name: "Checkout demo completato" })).toBeFocused();
+  await page.clock.resume();
+  await expect(page.getByText(/378,00\s\u20ac/).last()).toBeVisible();
   await expect(page.getByRole("button", { name: /Paga in modalit. demo/ })).toHaveCount(0);
   await expect(page.getByRole("complementary")).toHaveCount(0);
   await page.getByRole("link", { name: "Torna al catalogo" }).click();
@@ -162,9 +173,8 @@ test("persists dark mode preference and keeps toggle action labels accurate", as
   await page.getByRole("button", { name: "Attiva tema scuro" }).click();
 
   await expectTheme(page, "dark");
-  await expect(page.getByRole("button", { name: "Attiva tema chiaro" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Attiva tema chiaro" })).not.toHaveAttribute(
     "aria-pressed",
-    "true",
   );
 
   await page.reload();
@@ -175,9 +185,8 @@ test("persists dark mode preference and keeps toggle action labels accurate", as
   await page.getByRole("button", { name: "Attiva tema chiaro" }).click();
 
   await expectTheme(page, "light");
-  await expect(page.getByRole("button", { name: "Attiva tema scuro" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Attiva tema scuro" })).not.toHaveAttribute(
     "aria-pressed",
-    "false",
   );
 });
 
@@ -209,12 +218,12 @@ test("recovers persisted cart data using current products and keeps focus after 
   const trigger = page.getByRole("button", { name: /Apri carrello, 2 articoli/ });
   await expect(trigger).toHaveAccessibleName(/498,00\s\u20ac/);
   await trigger.click();
-  const drawer = page.getByRole("dialog", { name: "Carrello (2)" });
+  const drawer = page.getByRole("dialog", { name: "Carrello" });
   await expect(drawer).toContainText(products[0].name);
   await expect(drawer).toContainText(/498,00\s\u20ac/);
   await drawer.getByRole("button", { name: `Rimuovi ${products[0].name}` }).click();
 
-  await expect(page.getByRole("dialog", { name: "Carrello (0)" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Carrello" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Chiudi carrello" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /Apri carrello, 0 articoli/ })).toBeFocused();
@@ -239,10 +248,16 @@ test("shows an empty search state and resets back to the full catalog", async ({
     .click();
 
   await expect(page.getByLabel("Cerca prodotti")).toHaveValue("");
+  await expect(page.getByLabel("Cerca prodotti")).toBeFocused();
+  await page.getByLabel("Cerca prodotti").fill("ancora-senza-risultati");
+  await page.getByRole("button", { name: "Reimposta filtri" }).last().press("Enter");
+  await expect(page.getByLabel("Cerca prodotti")).toBeFocused();
   await expect(page.getByText("8 prodotti trovati su 8 nel catalogo statico.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Atlas Modular Desk Kit" })).toBeVisible();
   await page.getByRole("slider", { name: "Prezzo massimo" }).press("End");
-  await expect(page.getByRole("slider", { name: "Prezzo massimo" })).toHaveValue("32900");
+  const slider = page.getByRole("slider", { name: "Prezzo massimo" });
+  await expect(slider).toHaveValue("32900");
+  await expect(slider).toHaveAttribute("aria-valuetext", /329,00\s€/);
   await expect(page.getByText("8 prodotti trovati su 8 nel catalogo statico.")).toBeVisible();
 });
 
@@ -313,12 +328,15 @@ test("keeps the cart drawer accessible when closing and emptying the cart", asyn
 
   await page.getByRole("button", { name: "Aggiungi Atlas Modular Desk Kit al carrello" }).click();
 
-  const openDrawer = page.getByRole("dialog", { name: "Carrello (1)" });
+  const openDrawer = page.getByRole("dialog", { name: "Carrello" });
   await expect(openDrawer).toBeVisible();
   await expect(openDrawer).toHaveAttribute("aria-modal", "true");
+
   await expect(openDrawer).toContainText(/249,00\s\u20ac/);
   await expect(openDrawer).not.toContainText(/centesimi|24900/i);
   const closeButton = openDrawer.getByRole("button", { name: "Chiudi carrello" });
+  await expect(closeButton).toBeFocused();
+  await page.locator("main").evaluate((element) => element.focus());
   await expect(closeButton).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(openDrawer.getByRole("button", { name: "Svuota carrello" })).toBeFocused();
@@ -326,20 +344,20 @@ test("keeps the cart drawer accessible when closing and emptying the cart", asyn
   await expect(closeButton).toBeFocused();
 
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Carrello (1)" })).toBeHidden();
+  await expect(page.getByRole("dialog", { name: "Carrello" })).toBeHidden();
   await expect(
     page.getByRole("button", { name: "Aggiungi Atlas Modular Desk Kit al carrello" }),
   ).toBeFocused();
 
   await page.getByRole("button", { name: /Apri carrello/ }).click();
-  const reopenedDrawer = page.getByRole("dialog", { name: "Carrello (1)" });
+  const reopenedDrawer = page.getByRole("dialog", { name: "Carrello" });
   await expect(reopenedDrawer).toBeVisible();
 
   await reopenedDrawer
     .getByRole("button", { name: /Riduci quantit. Atlas Modular Desk Kit/ })
     .click();
 
-  await expect(page.getByRole("dialog", { name: "Carrello (0)" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Carrello" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Il carrello . vuoto/ })).toBeVisible();
   await expect(page.getByRole("dialog")).toContainText("Aggiungi un prodotto dal catalogo");
   await expect(page.getByRole("button", { name: "Chiudi carrello" })).toBeFocused();
@@ -368,7 +386,7 @@ test("supports the core catalog and cart flow on mobile without horizontal overf
 
   await page.getByRole("button", { name: "Aggiungi Atlas Modular Desk Kit al carrello" }).click();
 
-  const drawer = page.getByRole("dialog", { name: "Carrello (1)" });
+  const drawer = page.getByRole("dialog", { name: "Carrello" });
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole("link", { name: "Vai al checkout" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
