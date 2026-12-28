@@ -166,7 +166,9 @@ GitHub Actions runs the quality gates before uploading `out/`. Pushes to the def
 
 After deployment, the **Verify published GitHub Pages** job checks the public routes, generated reports, a real HTTP 404, and the published coverage badge against the badge from the same build. Its result appears separately from deployment.
 
-Dependency updates are manual. During maintenance, review the full `npm audit` report for application and build-time exposure, including development dependencies.
+[CodeQL Advanced Setup](.github/workflows/codeql.yml) runs independently of CI and deployment on pushes to `master`, pull requests targeting `master`, and manual dispatch. It uses the default queries to scan JavaScript and TypeScript source and GitHub Actions workflows in parallel. Findings appear in [Code scanning](https://github.com/DanieleMasone/headless-commerce/security/code-scanning).
+
+Dependency updates are manual. During maintenance, review the full `npm audit` report for known vulnerabilities in application and development dependencies.
 
 ## Documentation
 
