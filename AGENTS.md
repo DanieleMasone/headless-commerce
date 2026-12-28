@@ -158,6 +158,7 @@ Use these npm and repository scripts:
 - Build and publish verification use `contents: read` and check out without persisting credentials. Scope `pages: write` and `id-token: write` to the deploy job.
 - Serialize default-branch push runs through publish verification and let the active run finish when a new push arrives.
 - Run the public HTTP smoke test as a separate job after a successful Pages deployment. Pass the deployment URL and the coverage badge from the same build to the script.
+- Keep CodeQL Advanced Setup independent of CI and Pages. Use the default queries for JavaScript and TypeScript and GitHub Actions in parallel on pushes and pull requests targeting `master` and on manual dispatch. Confirm that Default Setup is disabled before enabling the workflow. Review CodeQL findings in GitHub Code scanning and dependency advisories with `npm audit`.
 
 ## Dependency Policy
 

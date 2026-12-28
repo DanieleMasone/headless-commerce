@@ -121,8 +121,10 @@ export default function EngineeringPage(): ReactNode {
               Quality gates che parlano del prodotto.
             </h2>
             <p className="mt-4 text-stone-600 dark:text-stone-300">
-              Ogni controllo è pensato per ridurre regressioni reali su UX, accessibilità,
-              documentazione pubblica e compatibilità con Pages.
+              La CI verifica la qualità del codice, i flussi del negozio e l’export per Pages.
+              CodeQL analizza in parallelo il codice JavaScript e TypeScript e i workflow GitHub
+              Actions. Durante la manutenzione, npm audit segnala le vulnerabilità note delle
+              dipendenze.
             </p>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
